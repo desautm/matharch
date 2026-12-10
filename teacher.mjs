@@ -1,10 +1,10 @@
+import { localRepository } from "./local-repository.mjs";
 import { blank, chapters, difficulties, prepare, readBank, types, version } from "./engine.mjs";
 import { editor } from "./editor.mjs";
 import { button, element, practice, testVariants } from "./practice.mjs";
 import { sanitizeSVG } from "./visuals.mjs";
 
-const bankKey = "matharch-bank-v1";
-const statsKey = "matharch-custom-stats-v1";
+const local = localRepository(localStorage);
 const modeKey = "matharch-space-v1";
 const original = window.matharchOriginal;
 const builtins = original.map(([chapter, title, generate], index) => ({
@@ -36,7 +36,7 @@ const customNav = element("div", { id: "ma-custom-nav" });
 const customReset = button("Réinitialiser la progression personnalisée", () => {
   if (!window.confirm("Effacer la progression des questions personnalisées ?")) return;
   try {
-    localStorage.removeItem(statsKey);
+    local.resetStatistics();
     progress = {};
     if (activeCustom) openCustom(activeCustom);
   } catch (error) { showError(error); }
@@ -56,12 +56,9 @@ const filters = { title: "", chapter: "", difficulty: "", type: "" };
 const report = message => { status.textContent = message; };
 const showError = error => report(error.name === "QuotaExceededError" ?
   "Espace de stockage insuffisant. Exportez la banque, puis libérez de l’espace ou utilisez une image plus petite." : error.message);
-const load = (key, fallback) => JSON.parse(localStorage.getItem(key) ?? JSON.stringify(fallback));
 try {
-  stored = readBank(load(bankKey, []));
-  const excluded = load(bankKey, []).excluded;
-  if (Array.isArray(excluded)) hidden = excluded.filter(value => typeof value === "string");
-  const savedStats = load(statsKey, {});
+  ({ questions: stored, excluded: hidden } = local.loadBank());
+  const savedStats = local.loadStatistics();
   if (savedStats && typeof savedStats === "object" && !Array.isArray(savedStats)) progress = savedStats;
 } catch (error) { showError(error); }
 
@@ -84,7 +81,7 @@ function openCustom(model) {
     onGrade: result => {
       const old = Object.hasOwn(progress, model.id) ? progress[model.id] : { n: 0, c: 0 };
       progress = { ...progress, [model.id]: { n: old.n + 1, c: old.c + Number(result.ok) } };
-      try { localStorage.setItem(statsKey, JSON.stringify(progress)); } catch (error) { showError(error); }
+      try { local.saveStatistics(progress); } catch (error) { showError(error); }
     },
   });
 }
@@ -117,7 +114,7 @@ function saveBank(next, nextHidden = hidden) {
 }
 function stash(models, excluded) {
   try {
-    localStorage.setItem(bankKey, JSON.stringify({ schemaVersion: version, questions: models, excluded }));
+    local.saveBank(models, excluded);
   } catch (error) {
     if (error.name === "QuotaExceededError") {
       throw new Error("Espace de stockage insuffisant. Exportez la banque, puis libérez de l’espace ou utilisez une image plus petite.", { cause: error });
@@ -369,6 +366,8 @@ Promise.allSettled([
   const failures = [demoResult, publishedResult].filter(result => result.status === "rejected");
   if (failures.length) report(failures.map(result => result.reason.message).join(" "));
 });
+
+void import("./connected.mjs");
 
 function builtinTemplate(model) {
   const index = builtins.indexOf(model);

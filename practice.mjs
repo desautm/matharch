@@ -10,7 +10,7 @@ export function element(tag, props = {}, ...children) {
 
 export const button = (text, onclick) => element("button", { type: "button", onclick }, text);
 
-export function practice(target, model, { teacher = false, onGrade, stats, legacy } = {}) {
+export function practice(target, model, { teacher = false, onGrade, stats, legacy, imageUrl } = {}) {
   const prompt = element("div", { className: "ma-text" });
   const drawing = element("div", { className: "ma-drawing" });
   const fields = element("div", { className: "ma-fields" });
@@ -22,7 +22,7 @@ export function practice(target, model, { teacher = false, onGrade, stats, legac
   const debugValues = element("pre");
   debug.append(element("summary", {}, "Valeurs et réponses attendues"), debugValues);
   const progress = element("p");
-  let build, instance, readers, counted, revealed;
+  let build, instance, readers, counted, revealed, started;
   const check = element("button", { type: "submit", className: "primary" }, "Vérifier");
   const show = button("Solution", () => {
     if (!instance) return;
@@ -44,12 +44,17 @@ export function practice(target, model, { teacher = false, onGrade, stats, legac
     debugValues.textContent = "";
     counted = false;
     revealed = false;
+    started = performance.now();
     try {
       build ??= legacy || prepare(model);
       const variant = build();
       renderText(prompt, variant.statement);
       if (variant.legacyDrawing) drawing.innerHTML = variant.legacyDrawing;
-      else renderImage(drawing, variant.illustration);
+      else if (imageUrl && variant.illustration?.type === "image") {
+        const img = element("img", { src: imageUrl, alt: variant.illustration.alt });
+        img.onerror = () => renderImage(drawing, variant.illustration);
+        drawing.append(img);
+      } else renderImage(drawing, variant.illustration);
       readers = variant.answer.map(field => {
         const label = field.label + (field.unit ? " (" + field.unit + ")" : "");
         if (field.type === "choice") {
@@ -79,11 +84,17 @@ export function practice(target, model, { teacher = false, onGrade, stats, legac
   form.onsubmit = event => {
     event.preventDefault();
     if (!instance) return;
-    const result = grade(instance, readers.map(read => read()));
+    const inputs = readers.map(read => read());
+    const result = grade(instance, inputs);
     feedback.replaceChildren();
     if (result.valid && !counted && !revealed) {
       counted = true;
-      onGrade?.(result);
+      if (onGrade) {
+        const submission = { variables: instance.values, inputs, score: result.points, max: result.max,
+          correct: result.ok, seconds: Math.min(86400, Math.floor((performance.now() - started) / 1000)) };
+        if (globalThis.crypto?.randomUUID) submission.id = crypto.randomUUID();
+        onGrade(result, submission);
+      }
       renderProgress();
     }
     feedback.append(element("p", {}, (result.ok ? "Bonne réponse." : result.valid ? "Réponse incorrecte." : "Vérifiez les champs saisis.") +
