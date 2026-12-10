@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "schemaVersion": 1,
+      "topic": "",
+      "difficulty": "Facile",
+      "tags": [
+        "Démonstration"
+      ],
+      "description": "",
+      "variables": [
+        {
+          "name": "a",
+          "type": "integer",
+          "min": 1,
+          "max": 7
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "min": 1,
+          "max": 7
+        }
+      ],
+      "calculatedVariables": [
+        {
+          "name": "total",
+          "expression": "a+b"
+        }
+      ],
+      "constraints": [],
+      "illustration": null,
+      "points": 1,
+      "createdAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "id": "demo-fractions",
+      "title": "Addition de fractions impériales",
+      "chapter": "01",
+      "statement": "Additionnez {a}/8 po et {b}/8 po.",
+      "answer": {
+        "type": "fraction",
+        "expected": "total/8",
+        "unit": "po"
+      },
+      "solution": "Le dénominateur commun est 8. La somme vaut {total}/8 po."
+    },
+    {
+      "schemaVersion": 1,
+      "topic": "",
+      "difficulty": "Facile",
+      "tags": [
+        "Démonstration"
+      ],
+      "description": "",
+      "variables": [
+        {
+          "name": "pieds",
+          "type": "decimal",
+          "min": 2.01,
+          "max": 24.99,
+          "decimals": 2
+        }
+      ],
+      "calculatedVariables": [
+        {
+          "name": "pouces",
+          "expression": "pieds*12"
+        },
+        {
+          "name": "huitiemes",
+          "expression": "round(pouces*8)"
+        }
+      ],
+      "constraints": [],
+      "illustration": null,
+      "points": 1,
+      "createdAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "id": "demo-pieds",
+      "title": "Pieds décimaux au huitième de pouce",
+      "chapter": "03",
+      "statement": "Convertissez {pieds} pi au huitième de pouce près.",
+      "answer": {
+        "type": "imperial",
+        "expected": "pouces",
+        "precision": 8
+      },
+      "solution": "Multipliez {pieds} par 12 pour obtenir {pouces} po. Après arrondissement, la mesure vaut {huitiemes}/8 po. Divisez par 96 pour trouver les pieds entiers, puis par 8 pour les pouces entiers du reste."
+    },
+    {
+      "schemaVersion": 1,
+      "topic": "",
+      "difficulty": "Facile",
+      "tags": [
+        "Démonstration"
+      ],
+      "description": "",
+      "variables": [
+        {
+          "name": "echelle",
+          "type": "numbers",
+          "values": [
+            20,
+            50,
+            100,
+            200
+          ]
+        },
+        {
+          "name": "plan",
+          "type": "decimal",
+          "min": 1,
+          "max": 18,
+          "decimals": 1
+        }
+      ],
+      "calculatedVariables": [
+        {
+          "name": "metres",
+          "expression": "plan*echelle/100"
+        }
+      ],
+      "constraints": [],
+      "illustration": null,
+      "points": 1,
+      "createdAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "id": "demo-echelle",
+      "title": "Dimension réelle à l’échelle",
+      "chapter": "04",
+      "statement": "Sur le plan à l’échelle 1:{echelle}, une longueur mesure {plan} cm. Calculez la longueur réelle en mètres.",
+      "answer": {
+        "type": "decimal",
+        "expected": "metres",
+        "unit": "m"
+      },
+      "solution": "Multipliez {plan} par {echelle}, puis divisez par 100. La longueur réelle vaut {metres} m."
+    },
+    {
+      "schemaVersion": 1,
+      "topic": "",
+      "difficulty": "Facile",
+      "tags": [
+        "Démonstration"
+      ],
+      "description": "",
+      "variables": [
+        {
+          "name": "brique",
+          "type": "numbers",
+          "values": [
+            3.5,
+            3.625,
+            4
+          ]
+        },
+        {
+          "name": "air",
+          "type": "numbers",
+          "values": [
+            1,
+            1.5,
+            2
+          ]
+        },
+        {
+          "name": "isolant",
+          "type": "numbers",
+          "values": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "bois",
+          "type": "objects",
+          "values": [
+            {
+              "nominal": "2 × 4",
+              "reelle": 3.5
+            },
+            {
+              "nominal": "2 × 6",
+              "reelle": 5.5
+            }
+          ]
+        },
+        {
+          "name": "gypse",
+          "type": "numbers",
+          "values": [
+            0.5,
+            0.625,
+            0.75
+          ]
+        }
+      ],
+      "calculatedVariables": [
+        {
+          "name": "total",
+          "expression": "brique+air+isolant+bois.reelle+gypse"
+        }
+      ],
+      "constraints": [],
+      "illustration": {
+        "type": "generator",
+        "generator": "wall",
+        "params": {
+          "brick": "brique",
+          "air": "air",
+          "insulation": "isolant",
+          "stud": "bois.reelle",
+          "gypsum": "gypse"
+        }
+      },
+      "points": 1,
+      "createdAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "id": "demo-mur",
+      "title": "Épaisseur des composantes d’un mur",
+      "chapter": "05",
+      "statement": "Calculez l’épaisseur totale du mur en pouces. L’ossature nominale vaut {bois.nominal}.",
+      "answer": {
+        "type": "fraction",
+        "expected": "total",
+        "unit": "po"
+      },
+      "solution": "Additionnez {brique}, {air}, {isolant}, {bois.reelle} et {gypse}. L’épaisseur totale vaut {total} po."
+    },
+    {
+      "schemaVersion": 1,
+      "topic": "",
+      "difficulty": "Facile",
+      "tags": [
+        "Démonstration"
+      ],
+      "description": "",
+      "variables": [
+        {
+          "name": "montee",
+          "type": "integer",
+          "min": 2,
+          "max": 14
+        },
+        {
+          "name": "portee",
+          "type": "numbers",
+          "values": [
+            12,
+            18,
+            24
+          ]
+        }
+      ],
+      "calculatedVariables": [
+        {
+          "name": "taux",
+          "expression": "montee/portee"
+        },
+        {
+          "name": "pourcent",
+          "expression": "round(taux*1000)/10"
+        },
+        {
+          "name": "parpied",
+          "expression": "round(taux*120)/10"
+        }
+      ],
+      "constraints": [
+        "montee < portee"
+      ],
+      "illustration": {
+        "type": "generator",
+        "generator": "roof",
+        "params": {
+          "rise": "montee",
+          "run": "portee"
+        }
+      },
+      "points": 2,
+      "createdAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "id": "demo-pente",
+      "title": "Pente en pourcentage et en pouces par pied",
+      "chapter": "08",
+      "statement": "Calculez la pente de la toiture au dixième près dans les deux unités.",
+      "answer": {
+        "type": "fields",
+        "fields": [
+          {
+            "type": "decimal",
+            "label": "Pourcentage",
+            "expected": "pourcent",
+            "precision": 1,
+            "unit": "%"
+          },
+          {
+            "type": "decimal",
+            "label": "Pouces par pied",
+            "expected": "parpied",
+            "precision": 1,
+            "unit": "po/pi"
+          }
+        ]
+      },
+      "solution": "Divisez {montee} par {portee}. Multipliez le rapport par 100 pour obtenir {pourcent} % et par 12 pour obtenir {parpied} po/pi, après arrondissement."
+    }
+  ]
+}

@@ -1,3 +1,221 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MathArch 0.1</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#183047;font:16px system-ui,sans-serif}header{background:#183047;color:white;padding:24px max(5%,calc((100% - 1100px)/2));}header h1{margin:0;font-size:28px}header p{margin:5px 0;color:#c7d9e5}main{max-width:1100px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:290px 1fr;gap:24px}aside,article{background:white;border:1px solid #dbe3e9;border-radius:12px;padding:22px}h2{font-size:21px;margin:0 0 18px}button,input,select{font:inherit;border-radius:7px;padding:11px;border:1px solid #b8c7d2}button{cursor:pointer;background:#fff;color:#183047}button:hover{background:#e6f1f4}button.primary{background:#176b72;color:white;border-color:#176b72}nav button{display:block;width:100%;text-align:left;margin:6px 0;border:0;font-size:14px}nav button.active{background:#d9eeed;font-weight:bold}small,.muted{color:#526879}#prompt{font-size:20px;line-height:1.6}#fields{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}label{display:flex;flex-direction:column;gap:6px;font-size:14px}input{width:140px;max-width:100%}#feedback,#solution{padding:14px;margin-top:15px;border-radius:8px;background:#eef4f7;white-space:pre-line}#feedback:empty,#solution:empty{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap}svg{width:100%;height:auto;max-height:260px}#stats{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid #ddd}footer{max-width:1100px;margin:auto;padding:18px;color:#526879;font-size:13px}@media(max-width:700px){main{grid-template-columns:1fr}aside{padding:12px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{margin:2px}article{padding:16px}}
-</style><header><h1>MathArch <small style="color:#a9d6d5">v0.1</small></h1><p>201-815-ST · Outils mathématiques en architecture</p></header><main><aside><h2>Banque de questions</h2><nav id="nav"></nav><hr><button id="reset">Réinitialiser la progression</button></aside><article><div id="stats"></div><small id="chapter"></small><h2 id="title"></h2><div id="prompt"></div><div id="drawing"></div><form id="form"><div id="fields"></div><div class="actions"><button class="primary" type="submit">Vérifier</button><button type="button" id="next">Nouvelle question</button><button type="button" id="show">Solution</button></div></form><div id="feedback" role="status"></div><div id="solution"></div></article></main><footer>Mode pratique formative · Données conservées uniquement dans ce navigateur · Aucune note officielle.</footer><script src="app.js"></script></html>
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathArch 0.2</title>
+<link rel="stylesheet" href="teacher.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #f1f5f7;
+        color: #183047;
+        font: 16px system-ui, sans-serif
+    }
+
+    header {
+        background: #183047;
+        color: white;
+        padding: 24px max(5%, calc((100% - 1100px)/2));
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 28px
+    }
+
+    header p {
+        margin: 5px 0;
+        color: #c7d9e5
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 28px auto;
+        padding: 0 18px;
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 24px
+    }
+
+    aside,
+    article {
+        background: white;
+        border: 1px solid #dbe3e9;
+        border-radius: 12px;
+        padding: 22px
+    }
+
+    h2 {
+        font-size: 21px;
+        margin: 0 0 18px
+    }
+
+    button,
+    input,
+    select {
+        font: inherit;
+        border-radius: 7px;
+        padding: 11px;
+        border: 1px solid #b8c7d2
+    }
+
+    button {
+        cursor: pointer;
+        background: #fff;
+        color: #183047
+    }
+
+    button:hover {
+        background: #e6f1f4
+    }
+
+    button.primary {
+        background: #176b72;
+        color: white;
+        border-color: #176b72
+    }
+
+    nav button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 6px 0;
+        border: 0;
+        font-size: 14px
+    }
+
+    nav button.active {
+        background: #d9eeed;
+        font-weight: bold
+    }
+
+    small,
+    .muted {
+        color: #526879
+    }
+
+    #prompt {
+        font-size: 20px;
+        line-height: 1.6
+    }
+
+    #fields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 22px 0
+    }
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14px
+    }
+
+    input {
+        width: 140px;
+        max-width: 100%
+    }
+
+    #feedback,
+    #solution {
+        padding: 14px;
+        margin-top: 15px;
+        border-radius: 8px;
+        background: #eef4f7;
+        white-space: pre-line
+    }
+
+    #feedback:empty,
+    #solution:empty {
+        display: none
+    }
+
+    .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap
+    }
+
+    svg {
+        width: 100%;
+        height: auto;
+        max-height: 260px
+    }
+
+    #stats {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin: 0 0 22px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #ddd
+    }
+
+    footer {
+        max-width: 1100px;
+        margin: auto;
+        padding: 18px;
+        color: #526879;
+        font-size: 13px
+    }
+
+    @media(max-width:700px) {
+        main {
+            grid-template-columns: 1fr
+        }
+
+        aside {
+            padding: 12px
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: 1fr 1fr
+        }
+
+        nav button {
+            margin: 2px
+        }
+
+        article {
+            padding: 16px
+        }
+    }
+</style>
+<header>
+    <h1>MathArch <small style="color:#a9d6d5">v0.2</small></h1>
+    <p>201-815-ST · Outils mathématiques en architecture</p>
+</header>
+<main>
+    <aside>
+        <h2>Banque de questions</h2>
+        <nav id="nav"></nav>
+        <hr><button id="reset">Réinitialiser la progression</button>
+    </aside>
+    <article>
+        <div id="stats"></div><small id="chapter"></small>
+        <h2 id="title"></h2>
+        <div id="prompt"></div>
+        <div id="drawing"></div>
+        <form id="form">
+            <div id="fields"></div>
+            <div class="actions"><button class="primary" type="submit">Vérifier</button><button type="button"
+                    id="next">Nouvelle question</button><button type="button" id="show">Solution</button></div>
+        </form>
+        <div id="feedback" role="status"></div>
+        <div id="solution"></div>
+    </article>
+</main>
+<footer>Mode pratique formative · Données conservées uniquement dans ce navigateur · Aucune note officielle.</footer>
+<script src="app.js"></script>
+<script type="module" src="teacher.mjs"></script>
+
+</html>
